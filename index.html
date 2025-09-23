@@ -9,18 +9,637 @@
     <title>FitTrack PWA</title>
     
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="style.css">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
-    
     <!-- PWA iOS support -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --danger-color: #f44336;
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+            --shadow: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-lg: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-color: #ffffff;
+            --text-secondary: #b0b0b0;
+            --border-color: #404040;
+            --shadow: 0 2px 4px rgba(0,0,0,0.3);
+            --shadow-lg: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .app-container {
+            max-width: 768px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .app-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .app-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            transition: opacity 0.3s;
+            color: white;
+        }
+
+        .icon-btn:hover {
+            opacity: 0.8;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 1rem;
+            padding-bottom: 80px;
+            overflow-y: auto;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Dashboard */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Forms and Inputs */
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0.25rem;
+            display: inline-block;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #1976D2;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+        }
+
+        /* Food and Workout Sections */
+        .food-input-section, .workout-input-section {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .input-group input, .input-group select {
+            flex: 1;
+            min-width: 150px;
+            margin: 0.25rem 0;
+        }
+
+        .food-list, .workout-list {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .food-item, .workout-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .food-item:last-child, .workout-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Steps Tracker */
+        .steps-display {
+            text-align: center;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .step-counter {
+            margin-bottom: 1.5rem;
+        }
+
+        .step-count {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .step-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--border-color);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-color);
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        .step-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 0;
+            box-shadow: 0 -2px 4px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            background: transparent;
+            border: none;
+            padding: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.3s;
+            font-size: 0.8rem;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+        }
+
+        .nav-icon {
+            font-size: 1.5rem;
+        }
+
+        .nav-label {
+            font-size: 0.75rem;
+        }
+
+        /* Settings Tab */
+        .profile-section, .metrics-section, .routines-section, .tutorials-section {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .metrics-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .metric-card {
+            background: var(--bg-color);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .metric-card h4 {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .metric-card .value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        /* Exercise Tutorials */
+        .exercise-tutorials {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .exercise-card {
+            background: var(--bg-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .exercise-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .exercise-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .difficulty-beginner {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .difficulty-intermediate {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+
+        .difficulty-advanced {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+
+        .tutorial-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .tutorial-section h4 {
+            color: var(--secondary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .tutorial-steps {
+            list-style: none;
+            padding: 0;
+        }
+
+        .tutorial-steps li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tutorial-steps li:last-child {
+            border-bottom: none;
+        }
+
+        .tutorial-tips {
+            background: #fffbf0;
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 4px solid #ffc107;
+            margin-top: 1rem;
+        }
+
+        [data-theme="dark"] .tutorial-tips {
+            background: #2d2d00;
+            color: #ffeb3b;
+        }
+
+        /* History */
+        .history-filters {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-color);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 2rem;
+            font-style: italic;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .input-group input, .input-group select {
+                min-width: auto;
+            }
+            
+            .exercise-tutorials {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .bottom-nav {
+                max-width: 768px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+
+        /* Enhanced Exercise Cards for Tutorials */
+        .tutorials-section .exercise-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .tutorials-section .exercise-card:hover {
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .exercise-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .exercise-category {
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .exercise-details {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #f3f4f6;
+            animation: slideDown 0.3s ease;
+        }
+
+        .exercise-details.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .exercise-details ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .exercise-details li {
+            margin: 8px 0;
+        }
+
+        .exercise-details strong {
+            color: var(--primary-color);
+        }
+    </style>
 </head>
 <body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen" style="display:none;">
+        <div class="loading-content">
+            <div class="loader"></div>
+            <h2>7kFit</h2>
+            <p>Loading your fitness companion...</p>
+        </div>
+    </div>
+
     <div class="app-container">
         <!-- Header -->
-        <header class="app-header">
-            <h1>FitTrack</h1>
+        <header class="app-header header">
+            <h1>
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/>
+                </svg>
+                7kFit
+            </h1>
             <div class="header-controls">
                 <button id="themeToggle" class="icon-btn" aria-label="Toggle theme">🌙</button>
                 <button id="installBtn" class="icon-btn hidden" aria-label="Install app">📥</button>
@@ -31,67 +650,162 @@
         <main class="main-content">
             <!-- Dashboard Tab -->
             <section id="dashboard" class="tab-content active">
-                <h2>Your Fitness Dashboard</h2>
-                
-                <div class="dashboard-stats">
+                <div class="card">
+                    <div class="card-header">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                        </svg>
+                        Welcome Back!
+                    </div>
+                    <p id="welcomeMessage">Set up your profile to get personalized recommendations</p>
+                </div>
+
+                <div class="dashboard-stats stats-grid">
                     <div class="stat-card">
-                        <div class="stat-value" id="totalCalories">0</div>
-                        <div class="stat-label">Calories Today</div>
+                        <div class="stat-value" id="bmiValue">--</div>
+                        <div class="stat-label">BMI</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-value" id="totalWorkouts">0</div>
-                        <div class="stat-label">Workouts</div>
+                        <div class="stat-value" id="calorieValue">--</div>
+                        <div class="stat-label">Daily Calories</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-value" id="totalSteps">0</div>
+                        <div class="stat-value" id="stepValue">0</div>
                         <div class="stat-label">Steps Today</div>
                     </div>
-                </div>
-                
-                <div class="dashboard-charts">
-                    <div class="chart-container">
-                        <h3>Weekly Progress</h3>
-                        <canvas id="weeklyChart" width="400" height="200"></canvas>
+                    <div class="stat-card">
+                        <div class="stat-value" id="burnedValue">0</div>
+                        <div class="stat-label">Calories Burned</div>
                     </div>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <div class="card-header">Quick Actions</div>
+                    <button class="btn" onclick="showSection('profile')" style="margin-bottom: 10px;">Update Profile</button>
+                    <button class="btn" onclick="showSection('workouts')">Start Workout</button>
+                </div>
+            </section>
+
+            <!-- Profile Tab -->
+            <section id="profile" class="tab-content">
+                <div class="content">
+                    <div class="card">
+                        <div class="card-header">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                            </svg>
+                            Personal Information
+                        </div>
+                        <form id="profileForm">
+                            <div class="form-group">
+                                <label for="name">Name</label>
+                                <input type="text" id="name" placeholder="Enter your name">
+                            </div>
+                            <div class="form-group">
+                                <label for="age">Age</label>
+                                <input type="number" id="age" placeholder="Enter your age" min="1" max="120">
+                            </div>
+                            <div class="form-group">
+                                <label for="gender">Gender</label>
+                                <select id="gender">
+                                    <option value="">Select Gender</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="height">Height (cm)</label>
+                                <input type="number" id="height" placeholder="Enter height in cm" min="50" max="300">
+                            </div>
+                            <div class="form-group">
+                                <label for="weight">Weight (kg)</label>
+                                <input type="number" id="weight" placeholder="Enter weight in kg" min="20" max="500" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label for="activity">Activity Level</label>
+                                <select id="activity">
+                                    <option value="1.2">Sedentary (little or no exercise)</option>
+                                    <option value="1.375">Lightly active (1-3 days/week)</option>
+                                    <option value="1.55">Moderately active (3-5 days/week)</option>
+                                    <option value="1.725">Very active (6-7 days/week)</option>
+                                    <option value="1.9">Extra active (very hard exercise)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn">Save Profile</button>
+                        </form>
+                    </div>
+                    <div class="card" style="margin-top: 20px;">
+                        <div class="card-header">Your Stats</div>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-value" id="profileBMI">--</div>
+                                <div class="stat-label">BMI</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="profileStatus">--</div>
+                                <div class="stat-label">Status</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="profileBMR">--</div>
+                                <div class="stat-label">BMR</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="profileTDEE">--</div>
+                                <div class="stat-label">TDEE</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Workouts Tab -->
+            <section id="workouts" class="tab-content">
+                <div class="content">
+                    <div class="card">
+                        <div class="card-header">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z"/>
+                            </svg>
+                            Exercise Library
+                        </div>
+                        <p style="color: #6b7280; margin-bottom: 20px;">Click on any exercise to see detailed instructions</p>
+                    </div>
+                    <!-- Example Exercise Card -->
+                    <div class="exercise-card" onclick="toggleExercise('pushups')">
+                        <div class="exercise-header">
+                            <div class="exercise-title">Push-Ups</div>
+                            <div class="exercise-category">Upper Body</div>
+                        </div>
+                        <div id="pushups" class="exercise-details">
+                            <h4 style="color: var(--primary); margin-bottom: 10px;">Proper Form & Technique:</h4>
+                            <ol style="line-height: 1.8; color: #4b5563;">
+                                <li><strong>Starting Position:</strong> Begin in a plank position with hands shoulder-width apart</li>
+                                <li><strong>Body Alignment:</strong> Keep your body in a straight line from head to heels</li>
+                                <li><strong>Lowering Phase:</strong> Lower your chest until elbows are at 90 degrees</li>
+                                <li><strong>Push Phase:</strong> Push through palms to return to starting position</li>
+                                <li><strong>Breathing:</strong> Inhale on the way down, exhale on the way up</li>
+                            </ol>
+                            <p style="margin-top: 10px;"><strong>Muscles Worked:</strong> Chest, Shoulders, Triceps, Core</p>
+                            <p><strong>Sets & Reps:</strong> 3 sets of 10-15 reps</p>
+                            <p><strong>Calories Burned:</strong> ~7 calories per minute</p>
+                        </div>
+                    </div>
+                    <!-- Add more exercise cards as needed -->
                 </div>
             </section>
 
             <!-- Food Tab -->
             <section id="food" class="tab-content">
                 <h2>Food Tracking</h2>
-                
-                <!-- Food Input -->
                 <div class="food-input-section">
+                    <h3>Add Food</h3>
                     <div class="input-group">
-                        <input type="text" id="foodName" placeholder="Food name (e.g., apple)" class="food-input">
-                        <input type="number" id="foodPortion" placeholder="Portion (g)" class="portion-input" step="0.1">
+                        <input type="text" id="foodName" placeholder="Food name (e.g., apple)">
+                        <input type="number" id="foodPortion" placeholder="Portion (g)" step="0.1">
                         <button id="addFoodBtn" class="btn btn-primary">Add Food</button>
                     </div>
                 </div>
-
-                <!-- Camera Section -->
-                <div class="camera-section">
-                    <h3>📷 Food Photo Recognition</h3>
-                    <div class="camera-controls">
-                        <button id="startCameraBtn" class="btn btn-secondary">Start Camera</button>
-                        <button id="takePictureBtn" class="btn btn-primary" disabled>Take Picture</button>
-                        <button id="stopCameraBtn" class="btn btn-secondary" disabled>Stop Camera</button>
-                    </div>
-                    
-                    <div id="cameraStatus" class="camera-status">
-                        Camera ready to use
-                    </div>
-                    
-                    <video id="foodVideo" class="camera-feed" playsinline></video>
-                    <img id="foodPhoto" class="captured-photo" style="display: none;">
-                    <canvas id="foodCanvas" style="display: none;"></canvas>
-                    
-                    <div class="camera-info">
-                        <small>📌 Camera requires HTTPS. Food recognition powered by Google Gemini AI.</small>
-                    </div>
-                </div>
-
-                <!-- Food List -->
                 <div class="food-list-section">
                     <h3>Today's Food Log</h3>
                     <div id="foodList" class="food-list">
@@ -100,48 +814,14 @@
                 </div>
             </section>
 
-            <!-- Workout Tab -->
-            <section id="workout" class="tab-content">
-                <h2>Workout Tracking</h2>
-                
-                <!-- Workout Input -->
-                <div class="workout-input-section">
-                    <div class="input-group">
-                        <select id="exerciseType" class="exercise-select">
-                            <option value="">Select exercise...</option>
-                            <option value="pushups">Push-ups</option>
-                            <option value="pullups">Pull-ups</option>
-                            <option value="squats">Squats</option>
-                            <option value="running">Running</option>
-                            <option value="planks">Planks</option>
-                            <option value="burpees">Burpees</option>
-                            <option value="other">Other</option>
-                        </select>
-                        <input type="number" id="exerciseDuration" placeholder="Duration (min)" class="duration-input" min="1">
-                        <input type="number" id="exerciseReps" placeholder="Reps (optional)" class="reps-input" min="1">
-                        <button id="addWorkoutBtn" class="btn btn-primary">Add Workout</button>
-                    </div>
-                </div>
-
-                <!-- Workout List -->
-                <div class="workout-list-section">
-                    <h3>Today's Workouts</h3>
-                    <div id="workoutList" class="workout-list">
-                        <p class="empty-state">No workouts logged yet. Add a workout above!</p>
-                    </div>
-                </div>
-            </section>
-
             <!-- Steps Tab -->
             <section id="steps" class="tab-content">
                 <h2>Step Counter</h2>
-                
                 <div class="steps-display">
                     <div class="step-counter">
                         <div class="step-count" id="stepCount">0</div>
                         <div class="step-label">Steps Today</div>
                     </div>
-                    
                     <div class="step-goal">
                         <div class="goal-text">Goal: 10,000 steps</div>
                         <div class="progress-bar">
@@ -149,30 +829,34 @@
                         </div>
                     </div>
                 </div>
-                
                 <div class="step-controls">
                     <button id="startStepTracking" class="btn btn-primary">Start Tracking</button>
                     <button id="stopStepTracking" class="btn btn-secondary" disabled>Stop Tracking</button>
-                    <button id="resetSteps" class="btn btn-outline">Reset</button>
+                    <button id="resetSteps" class="btn btn-danger">Reset</button>
                 </div>
-                
+                <div class="food-input-section">
+                    <h3>Manual Step Entry</h3>
+                    <div class="input-group">
+                        <input type="number" id="manualSteps" placeholder="Number of steps" min="1">
+                        <button id="addManualSteps" class="btn btn-primary">Add Steps</button>
+                    </div>
+                </div>
                 <div class="step-info">
                     <p>📱 Uses your device's motion sensors to count steps</p>
                     <p>🚶‍♂️ Start tracking and move around to see your step count increase</p>
+                    <p>✍️ You can also manually add steps if sensor tracking isn't available</p>
                 </div>
             </section>
 
             <!-- History Tab -->
             <section id="history" class="tab-content">
                 <h2>Activity History</h2>
-                
                 <div class="history-filters">
                     <button class="filter-btn active" data-filter="all">All</button>
                     <button class="filter-btn" data-filter="food">Food</button>
                     <button class="filter-btn" data-filter="workout">Workouts</button>
                     <button class="filter-btn" data-filter="steps">Steps</button>
                 </div>
-                
                 <div id="historyList" class="history-list">
                     <p class="empty-state">No activity history yet. Start logging your fitness journey!</p>
                 </div>
@@ -181,7 +865,6 @@
             <!-- Settings Tab -->
             <section id="settings" class="tab-content">
                 <h2>Settings</h2>
-                
                 <!-- User Profile Section -->
                 <div class="profile-section">
                     <h3>👤 User Profile</h3>
@@ -196,7 +879,6 @@
                                 <input type="number" id="userAge" placeholder="25" min="10" max="120">
                             </div>
                         </div>
-                        
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="userGender">Gender</label>
@@ -212,7 +894,6 @@
                                 <input type="number" id="userHeight" placeholder="170" min="100" max="250">
                             </div>
                         </div>
-                        
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="userWeight">Weight (kg)</label>
@@ -229,11 +910,9 @@
                                 </select>
                             </div>
                         </div>
-                        
-                        <button onclick="saveUserProfile()" class="btn btn-primary">Save Profile</button>
+                        <button id="saveProfileBtn" class="btn btn-primary">Save Profile</button>
                     </div>
                 </div>
-                
                 <!-- Health Metrics Section -->
                 <div class="metrics-section">
                     <h3>📊 Health Metrics</h3>
@@ -253,60 +932,561 @@
                         </div>
                     </div>
                 </div>
-                
-                <!-- Daily Routines Section -->
-                <div class="routines-section">
-                    <h3>🏃‍♂️ Daily Routines</h3>
-                    <div class="routine-controls">
-                        <select id="routineTemplate">
-                            <option value="">Select a template...</option>
-                        </select>
-                        <button onclick="addRoutineFromTemplate()" class="btn btn-secondary">Add Routine</button>
-                    </div>
-                    <div id="dailyRoutines" class="daily-routines">
-                        <p class="empty-state">No routines added yet. Select a template above!</p>
-                    </div>
-                </div>
-                
                 <!-- Exercise Tutorials Section -->
                 <div class="tutorials-section">
                     <h3>🎓 Exercise Tutorials</h3>
-                    <div class="exercise-tutorials" id="exerciseTutorials">
-                        <!-- Tutorial cards will be dynamically inserted here -->
+                    <p style="color: #6b7280; margin-bottom: 20px;">Click on any exercise to see detailed instructions</p>
+                    
+                    <!-- Upper Body Exercises -->
+                    <h4 style="color: var(--primary-color); margin: 20px 0 10px 0;">Upper Body Exercises</h4>
+                    
+                    <div class="exercise-card" onclick="toggleExercise('pushups')">
+                        <div class="exercise-header">
+                            <div class="exercise-title">Push-Ups</div>
+                            <div class="exercise-category">Upper Body</div>
+                        </div>
+                        <div id="pushups" class="exercise-details">
+                            <h4 style="color: var(--primary-color); margin-bottom: 10px;">Proper Form & Technique:</h4>
+                            <ol style="line-height: 1.8; color: #4b5563;">
+                                <li><strong>Starting Position:</strong> Begin in a plank position with hands shoulder-width apart</li>
+                                <li><strong>Body Alignment:</strong> Keep your body in a straight line from head to heels</li>
+                                <li><strong>Lowering Phase:</strong> Lower your chest until elbows are at 90 degrees</li>
+                                <li><strong>Push Phase:</strong> Push through palms to return to starting position</li>
+                                <li><strong>Breathing:</strong> Inhale on the way down, exhale on the way up</li>
+                            </ol>
+                            <p style="margin-top: 10px;"><strong>Muscles Worked:</strong> Chest, Shoulders, Triceps, Core</p>
+                            <p><strong>Sets & Reps:</strong> 3 sets of 10-15 reps</p>
+                            <p><strong>Calories Burned:</strong> ~7 calories per minute</p>
+                        </div>
+                    </div>
+
+                    <div class="exercise-card" onclick="toggleExercise('pullups')">
+                        <div class="exercise-header">
+                            <div class="exercise-title">Pull-Ups</div>
+                            <div class="exercise-category">Upper Body</div>
+                        </div>
+                        <div id="pullups" class="exercise-details">
+                            <h4 style="color: var(--primary-color); margin-bottom: 10px;">Proper Form & Technique:</h4>
+                            <ol style="line-height: 1.8; color: #4b5563;">
+                                <li><strong>Grip:</strong> Grab bar with palms facing away, hands shoulder-width apart</li>
+                                <li><strong>Starting Position:</strong> Hang with arms fully extended</li>
+                                <li><strong>Pull Phase:</strong> Pull yourself up until chin is over the bar</li>
+                                <li><strong>Control:</strong> Lower yourself slowly to starting position</li>
+                                <li><strong>Core:</strong> Keep core engaged throughout the movement</li>
+                            </ol>
+                            <p style="margin-top: 10px;"><strong>Muscles Worked:</strong> Back, Biceps, Shoulders</p>
+                            <p><strong>Sets & Reps:</strong> 3 sets of 5-10 reps</p>
+                            <p><strong>Calories Burned:</strong> ~10 calories per minute</p>
+                        </div>
+                    </div>
+
+                    <div class="exercise-card" onclick="toggleExercise('dips')">
+                        <div class="exercise-header">
+                            <div class="exercise-title">Dips</div>
+                            <div class="exercise-category">Upper Body</div>
+                        </div>
+                        <div id="dips" class="exercise-details">
+                            <h4 style="color: var(--primary-color); margin-bottom: 10px;">Proper Form & Technique:</h4>
+                            <ol style="line-height: 1.8; color: #4b5563;">
+                                <li><strong>Setup:</strong> Support yourself on parallel bars or sturdy surface</li>
+                                <li><strong>Starting Position:</strong> Arms straight, shoulders down</li>
+                                <li><strong>Lowering:</strong> Lower body by bending elbows to 90 degrees</li>
+                                <li><strong>Push:</strong> Press through palms to return to start</li>
+                                <li><strong>Lean:</strong> Slight forward lean targets chest more</li>
+                            </ol>
+                            <p style="margin-top: 10px;"><strong>Muscles Worked:</strong> Triceps, Chest, Shoulders</p>
+                            <p><strong>Sets & Reps:</strong> 3 sets of 8-12 reps</p>
+                            <p><strong>Calories Burned:</strong> ~8 calories per minute</p>
+                        </div>
+                    </div>
+
+                    <!-- Core Exercises -->
+                    <h4 style="color: var(--primary-color); margin: 30px 0 10px 0;">Core Exercises</h4>
+                    
+                    <div class="exercise-card" onclick="toggleExercise('plank')">
+                        <div class="exercise-header">
+                            <div class="exercise-title">Plank</div>
+                            <div class="exercise-category">Core</div>
+                        </div>
+                        <div id="plank" class="exercise-details">
+                            <h4 style="color: var(--primary-color); margin-bottom: 10px;">Proper Form & Technique:</h4>
+                            <ol style="line-height: 1.8; color: #4b5563;">
+                                <li><strong>Position:</strong> Forearms on ground, elbows under shoulders</li>
+                                <li><strong>Body Line:</strong> Keep body straight from head to heels</li>
+                                <li><strong>Core:</strong> Engage abs and glutes throughout</li>
+                                <li><strong>Breathing:</strong> Breathe normally, don't hold breath</li>
+                                <li><strong>Hold:</strong> Maintain position for target time</li>
+                            </ol>
+                            <p style="margin-top: 10px;"><strong>Muscles Worked:</strong> Core, Shoulders, Back</p>
+                            <p><strong>Duration:</strong> 3 sets of 30-60 seconds</p>
+                            <p><strong>Calories Burned:</strong> ~5 calories per minute</p>
+                        </div>
+                    </div>
+
+                    <div class="exercise-card" onclick="toggleExercise('crunches')">
+                        <div class="exercise-header">
+                            <div class="exercise-title">Crunches</div>
+                            <div class="exercise-category">Core</div>
+                        </div>
+                        <div id="crunches" class="exercise-details">
+                            <h4 style="color: var(--primary-color); margin-bottom: 10px;">Proper Form & Technique:</h4>
+                            <ol style="line-height: 1.8; color: #4b5563;">
+                                <li><strong>Position:</strong> Lie on back, knees bent, feet flat</li>
+                                <li><strong>Hand Position:</strong> Hands behind head or crossed on chest</li>
+                                <li><strong>Movement:</strong> Lift shoulders off ground using abs</li>
+                                <li><strong>Range:</strong> Small movement, don't sit all the way up</li>
+                                <li><strong>Control:</strong> Lower slowly back to starting position</li>
+                            </ol>
+                            <p style="margin-top: 10px;"><strong>Muscles Worked:</strong> Abdominals</p>
+                            <p><strong>Sets & Reps:</strong> 3 sets of 15-25 reps</p>
+                            <p><strong>Calories Burned:</strong> ~4 calories per minute</p>
+                        </div>
+                    </div>
+
+                    <!-- Lower Body Exercises -->
+                    <h4 style="color: var(--primary-color); margin: 30px 0 10px 0;">Lower Body Exercises</h4>
+                    
+                    <div class="exercise-card" onclick="toggleExercise('squats')">
+                        <div class="exercise-header">
+                            <div class="exercise-title">Squats</div>
+                            <div class="exercise-category">Lower Body</div>
+                        </div>
+                        <div id="squats" class="exercise-details">
+                            <h4 style="color: var(--primary-color); margin-bottom: 10px;">Proper Form & Technique:</h4>
+                            <ol style="line-height: 1.8; color: #4b5563;">
+                                <li><strong>Stance:</strong> Feet shoulder-width apart, toes slightly out</li>
+                                <li><strong>Movement:</strong> Lower hips back and down like sitting</li>
+                                <li><strong>Depth:</strong> Go down until thighs are parallel to ground</li>
+                                <li><strong>Knees:</strong> Keep knees in line with toes</li>
+                                <li><strong>Back:</strong> Keep chest up and back straight</li>
+                            </ol>
+                            <p style="margin-top: 10px;"><strong>Muscles Worked:</strong> Quads, Glutes, Hamstrings</p>
+                            <p><strong>Sets & Reps:</strong> 3 sets of 12-15 reps</p>
+                            <p><strong>Calories Burned:</strong> ~8 calories per minute</p>
+                        </div>
+                    </div>
+
+                    <div class="exercise-card" onclick="toggleExercise('lunges')">
+                        <div class="exercise-header">
+                            <div class="exercise-title">Lunges</div>
+                            <div class="exercise-category">Lower Body</div>
+                        </div>
+                        <div id="lunges" class="exercise-details">
+                            <h4 style="color: var(--primary-color); margin-bottom: 10px;">Proper Form & Technique:</h4>
+                            <ol style="line-height: 1.8; color: #4b5563;">
+                                <li><strong>Starting:</strong> Stand with feet hip-width apart</li>
+                                <li><strong>Step:</strong> Take a big step forward with one leg</li>
+                                <li><strong>Lower:</strong> Lower hips until both knees are at 90 degrees</li>
+                                <li><strong>Push:</strong> Push through front heel to return</li>
+                                <li><strong>Alternate:</strong> Repeat with opposite leg</li>
+                            </ol>
+                            <p style="margin-top: 10px;"><strong>Muscles Worked:</strong> Quads, Glutes, Hamstrings, Calves</p>
+                            <p><strong>Sets & Reps:</strong> 3 sets of 10-12 per leg</p>
+                            <p><strong>Calories Burned:</strong> ~7 calories per minute</p>
+                        </div>
+                    </div>
+
+                    <!-- Full Body & Cardio Exercises -->
+                    <h4 style="color: var(--primary-color); margin: 30px 0 10px 0;">Full Body & Cardio Exercises</h4>
+                    
+                    <div class="exercise-card" onclick="toggleExercise('burpees')">
+                        <div class="exercise-header">
+                            <div class="exercise-title">Burpees</div>
+                            <div class="exercise-category">Full Body</div>
+                        </div>
+                        <div id="burpees" class="exercise-details">
+                            <h4 style="color: var(--primary-color); margin-bottom: 10px;">Proper Form & Technique:</h4>
+                            <ol style="line-height: 1.8; color: #4b5563;">
+                                <li><strong>Start:</strong> Stand with feet shoulder-width apart</li>
+                                <li><strong>Squat:</strong> Lower into squat, place hands on floor</li>
+                                <li><strong>Plank:</strong> Jump feet back to plank position</li>
+                                <li><strong>Push-up:</strong> Perform one push-up (optional)</li>
+                                <li><strong>Jump:</strong> Jump feet back to squat, then jump up</li>
+                            </ol>
+                            <p style="margin-top: 10px;"><strong>Muscles Worked:</strong> Full Body</p>
+                            <p><strong>Sets & Reps:</strong> 3 sets of 8-10 reps</p>
+                            <p><strong>Calories Burned:</strong> ~10-15 calories per minute</p>
+                        </div>
+                    </div>
+
+                    <div class="exercise-card" onclick="toggleExercise('jumpingjacks')">
+                        <div class="exercise-header">
+                            <div class="exercise-title">Jumping Jacks</div>
+                            <div class="exercise-category">Cardio</div>
+                        </div>
+                        <div id="jumpingjacks" class="exercise-details">
+                            <h4 style="color: var(--primary-color); margin-bottom: 10px;">Proper Form & Technique:</h4>
+                            <ol style="line-height: 1.8; color: #4b5563;">
+                                <li><strong>Start:</strong> Stand with feet together, arms at sides</li>
+                                <li><strong>Jump:</strong> Jump feet apart while raising arms overhead</li>
+                                <li><strong>Return:</strong> Jump feet back together, lower arms</li>
+                                <li><strong>Rhythm:</strong> Maintain steady, controlled pace</li>
+                                <li><strong>Landing:</strong> Land softly on balls of feet</li>
+                            </ol>
+                            <p style="margin-top: 10px;"><strong>Muscles Worked:</strong> Full Body Cardio</p>
+                            <p><strong>Duration:</strong> 3 sets of 30-60 seconds</p>
+                            <p><strong>Calories Burned:</strong> ~8 calories per minute</p>
+                        </div>
                     </div>
                 </div>
             </section>
         </main>
-
         <!-- Bottom Navigation -->
         <nav class="bottom-nav">
-            <button class="nav-item active" data-tab="dashboard">
+            <button class="nav-item active" data-tab="dashboard" onclick="showSection('dashboard')">
                 <span class="nav-icon">🏠</span>
                 <span class="nav-label">Home</span>
             </button>
-            <button class="nav-item" data-tab="food">
+            <button class="nav-item" data-tab="profile" onclick="showSection('profile')">
+                <span class="nav-icon">👤</span>
+                <span class="nav-label">Profile</span>
+            </button>
+            <button class="nav-item" data-tab="workouts" onclick="showSection('workouts')">
+                <span class="nav-icon">💪</span>
+                <span class="nav-label">Workouts</span>
+            </button>
+            <button class="nav-item" data-tab="food" onclick="showSection('food')">
                 <span class="nav-icon">🍽️</span>
                 <span class="nav-label">Food</span>
             </button>
-            <button class="nav-item" data-tab="workout">
-                <span class="nav-icon">💪</span>
-                <span class="nav-label">Workout</span>
-            </button>
-            <button class="nav-item" data-tab="steps">
+            <button class="nav-item" data-tab="steps" onclick="showSection('steps')">
                 <span class="nav-icon">👟</span>
                 <span class="nav-label">Steps</span>
             </button>
-            <button class="nav-item" data-tab="history">
+            <button class="nav-item" data-tab="history" onclick="showSection('history')">
                 <span class="nav-icon">📋</span>
                 <span class="nav-label">History</span>
             </button>
-            <button class="nav-item" data-tab="settings">
+            <button class="nav-item" data-tab="settings" onclick="showSection('settings')">
                 <span class="nav-icon">⚙️</span>
                 <span class="nav-label">Settings</span>
             </button>
         </nav>
     </div>
 
-    <script src="app.js"></script>
+    <script>
+        // Merged App State and Logic from both apps
+        let appState = {
+            profile: {
+                name: '', age: 0, gender: '', height: 0, weight: 0, activity: 1.2
+            },
+            steps: { current: 0, goal: 10000 },
+            theme: localStorage.getItem('theme') || 'light',
+            foodDatabase: {
+                'rice': 130, 'apple': 52, 'banana': 89, 'egg': 155, 'chicken': 239,
+                'bread': 265, 'milk': 42, 'cheese': 402, 'potato': 77, 'pasta': 131,
+                'beef': 250, 'fish': 206, 'yogurt': 59, 'orange': 47, 'tomato': 18,
+                'lettuce': 15, 'carrot': 41, 'broccoli': 34, 'pizza': 266, 'burger': 295,
+                'chicken breast': 165, 'salmon': 208, 'avocado': 160, 'quinoa': 120,
+                'oatmeal': 68, 'spinach': 23, 'sweet potato': 86, 'almonds': 579,
+                'greek yogurt': 59, 'brown rice': 111, 'tuna': 144, 'turkey': 135,
+                'cottage cheese': 98, 'cucumber': 16, 'bell pepper': 31, 'strawberries': 32,
+                'blueberries': 57, 'grapes': 69, 'watermelon': 30, 'pineapple': 50,
+                'mango': 60, 'kiwi': 61, 'pear': 57, 'peach': 39, 'plum': 46
+            }
+        };
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section, .tab-content').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            let navBtn = document.querySelector(`.nav-item[data-tab="${sectionId}"]`);
+            if (navBtn) navBtn.classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Theme Management
+        function initializeTheme() {
+            document.body.setAttribute('data-theme', appState.theme);
+            const themeToggle = document.getElementById('themeToggle');
+            themeToggle.textContent = appState.theme === 'light' ? '🌙' : '☀️';
+            themeToggle.addEventListener('click', () => {
+                appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+                document.body.setAttribute('data-theme', appState.theme);
+                localStorage.setItem('theme', appState.theme);
+                themeToggle.textContent = appState.theme === 'light' ? '🌙' : '☀️';
+            });
+        }
+
+        // Profile Functions
+        function saveProfile(e) {
+            if (e) e.preventDefault();
+            appState.profile = {
+                name: document.getElementById('name').value,
+                age: parseInt(document.getElementById('age').value) || 0,
+                gender: document.getElementById('gender').value,
+                height: parseFloat(document.getElementById('height').value) || 0,
+                weight: parseFloat(document.getElementById('weight').value) || 0,
+                activity: parseFloat(document.getElementById('activity').value) || 1.2
+            };
+            localStorage.setItem('7kfit_profile', JSON.stringify(appState.profile));
+            updateProfileStats();
+            updateDashboard();
+            alert('Profile saved successfully!');
+        }
+
+        function updateProfileStats() {
+            const { age, gender, height, weight, activity } = appState.profile;
+            if (height && weight) {
+                const heightInMeters = height / 100;
+                const bmi = weight / (heightInMeters * heightInMeters);
+                document.getElementById('profileBMI').textContent = bmi.toFixed(1);
+                let status = '';
+                if (bmi < 18.5) status = 'Underweight';
+                else if (bmi < 25) status = 'Normal';
+                else if (bmi < 30) status = 'Overweight';
+                else status = 'Obese';
+                document.getElementById('profileStatus').textContent = status;
+                let bmr = 0;
+                if (gender === 'male') {
+                    bmr = 88.362 + (13.397 * weight) + (4.799 * height) - (5.677 * age);
+                } else if (gender === 'female') {
+                    bmr = 447.593 + (9.247 * weight) + (3.098 * height) - (4.330 * age);
+                } else {
+                    const maleBmr = 88.362 + (13.397 * weight) + (4.799 * height) - (5.677 * age);
+                    const femaleBmr = 447.593 + (9.247 * weight) + (3.098 * height) - (4.330 * age);
+                    bmr = (maleBmr + femaleBmr) / 2;
+                }
+                document.getElementById('profileBMR').textContent = Math.round(bmr);
+                const tdee = bmr * activity;
+                document.getElementById('profileTDEE').textContent = Math.round(tdee);
+            }
+        }
+
+        // Dashboard Update
+        function updateDashboard() {
+            const { name, height, weight, age, gender, activity } = appState.profile;
+            if (name) {
+                document.getElementById('welcomeMessage').textContent = `Welcome back, ${name}! Keep pushing towards your fitness goals!`;
+            }
+            if (height && weight) {
+                const heightInMeters = height / 100;
+                const bmi = weight / (heightInMeters * heightInMeters);
+                document.getElementById('bmiValue').textContent = bmi.toFixed(1);
+                let bmr = 0;
+                if (gender === 'male') {
+                    bmr = 88.362 + (13.397 * weight) + (4.799 * height) - (5.677 * age);
+                } else if (gender === 'female') {
+                    bmr = 447.593 + (9.247 * weight) + (3.098 * height) - (4.330 * age);
+                } else {
+                    const maleBmr = 88.362 + (13.397 * weight) + (4.799 * height) - (5.677 * age);
+                    const femaleBmr = 447.593 + (9.247 * weight) + (3.098 * height) - (4.330 * age);
+                    bmr = (maleBmr + femaleBmr) / 2;
+                }
+                const tdee = bmr * activity;
+                document.getElementById('calorieValue').textContent = Math.round(tdee);
+            }
+            document.getElementById('stepValue').textContent = appState.steps.current.toLocaleString();
+            const stepCalories = Math.round(appState.steps.current * 0.04);
+            document.getElementById('burnedValue').textContent = stepCalories;
+        }
+
+        // Steps Tracker
+        function addSteps() {
+            const input = document.getElementById('stepInput');
+            const steps = parseInt(input.value) || 0;
+            if (steps > 0) {
+                appState.steps.current += steps;
+                localStorage.setItem('7kfit_steps', JSON.stringify(appState.steps));
+                updateStepDisplay();
+                input.value = '';
+                updateDashboard();
+            }
+        }
+
+        function resetSteps() {
+            if (confirm('Are you sure you want to reset your steps?')) {
+                appState.steps.current = 0;
+                localStorage.setItem('7kfit_steps', JSON.stringify(appState.steps));
+                updateStepDisplay();
+                updateDashboard();
+            }
+        }
+
+        function updateStepDisplay() {
+            const { current, goal } = appState.steps;
+            const percentage = Math.min((current / goal) * 100, 100);
+            document.getElementById('stepCount').textContent = current.toLocaleString();
+            document.getElementById('stepProgress').style.width = percentage + '%';
+        }
+
+        // Food Log
+        function addFood() {
+            const foodName = document.getElementById('foodName').value.trim().toLowerCase();
+            const portion = parseFloat(document.getElementById('foodPortion').value);
+            if (!foodName || !portion) {
+                alert('Please enter both food name and portion size');
+                return;
+            }
+            const calories = calculateFoodCalories(foodName, portion);
+            addFoodItem(foodName, portion, calories);
+            document.getElementById('foodName').value = '';
+            document.getElementById('foodPortion').value = '';
+            updateDashboard();
+        }
+
+        function calculateFoodCalories(foodName, portion) {
+            const caloriesPer100g = appState.foodDatabase[foodName] || 50;
+            return Math.round((caloriesPer100g * portion) / 100);
+        }
+
+        function addFoodItem(name, portion, calories) {
+            const today = new Date().toDateString();
+            const foodLog = JSON.parse(localStorage.getItem('foodLog')) || {};
+            if (!foodLog[today]) foodLog[today] = [];
+            foodLog[today].push({ name, portion, calories, time: new Date().toLocaleTimeString() });
+            localStorage.setItem('foodLog', JSON.stringify(foodLog));
+            displayFoodItems();
+        }
+
+        function displayFoodItems() {
+            const today = new Date().toDateString();
+            const foodLog = JSON.parse(localStorage.getItem('foodLog')) || {};
+            const foodList = document.getElementById('foodList');
+            if (!foodLog[today] || foodLog[today].length === 0) {
+                foodList.innerHTML = '<p class="empty-state">No food items logged yet. Add some food above!</p>';
+                return;
+            }
+            let html = '';
+            let totalCalories = 0;
+            foodLog[today].forEach((item, index) => {
+                totalCalories += item.calories;
+                html += `<div class="food-item"><div><strong>${item.name}</strong> (${item.portion}g)<br><small>${item.time}</small></div><div><span>${item.calories} cal</span><button onclick="deleteFoodItem(${index})" class="btn-danger" style="margin-left: 10px; padding: 0.25rem 0.5rem;">×</button></div></div>`;
+            });
+            html += `<div class="total-calories">Total: ${totalCalories} calories</div>`;
+            foodList.innerHTML = html;
+        }
+
+        function deleteFoodItem(index) {
+            const today = new Date().toDateString();
+            const foodLog = JSON.parse(localStorage.getItem('foodLog')) || {};
+            if (foodLog[today]) {
+                foodLog[today].splice(index, 1);
+                localStorage.setItem('foodLog', JSON.stringify(foodLog));
+                displayFoodItems();
+                updateDashboard();
+            }
+        }
+
+        // Workout Log
+        function addWorkout() {
+            const exerciseType = document.getElementById('exerciseType').value;
+            const duration = parseFloat(document.getElementById('exerciseDuration').value);
+            const reps = parseInt(document.getElementById('exerciseReps').value);
+            if (!exerciseType || !duration) {
+                alert('Please select exercise and enter duration');
+                return;
+            }
+            const calories = calculateWorkoutCalories(exerciseType, duration, reps);
+            addWorkoutItem(exerciseType, { duration, reps }, calories);
+            document.getElementById('exerciseType').value = '';
+            document.getElementById('exerciseDuration').value = '';
+            document.getElementById('exerciseReps').value = '';
+            updateDashboard();
+        }
+
+        function calculateWorkoutCalories(exercise, duration, reps) {
+            const metValues = {
+                'pushups': 8, 'pullups': 8, 'squats': 5, 'running': 10,
+                'planks': 4, 'burpees': 12, 'deadlifts': 8, 'lunges': 6,
+                'bicep_curls': 3, 'bench_press': 6
+            };
+            const met = metValues[exercise] || 5;
+            const weight = appState.profile.weight || 70;
+            return Math.round(met * weight * 0.0175 * duration);
+        }
+
+        function addWorkoutItem(type, details, calories) {
+            const today = new Date().toDateString();
+            const workoutLog = JSON.parse(localStorage.getItem('workoutLog')) || {};
+            if (!workoutLog[today]) workoutLog[today] = [];
+            workoutLog[today].push({ type, details, calories, time: new Date().toLocaleTimeString() });
+            localStorage.setItem('workoutLog', JSON.stringify(workoutLog));
+            displayWorkoutItems();
+        }
+
+        function displayWorkoutItems() {
+            const today = new Date().toDateString();
+            const workoutLog = JSON.parse(localStorage.getItem('workoutLog')) || {};
+            const workoutList = document.getElementById('workoutList');
+            if (!workoutLog[today] || workoutLog[today].length === 0) {
+                workoutList.innerHTML = '<p class="empty-state">No workouts logged yet. Add a workout above!</p>';
+                return;
+            }
+            let html = '';
+            let totalCalories = 0;
+            workoutLog[today].forEach((item, index) => {
+                totalCalories += item.calories;
+                const details = item.details.reps ? `${item.details.duration} min, ${item.details.reps} reps` : `${item.details.duration} min`;
+                html += `<div class="workout-item"><div><strong>${item.type.replace('_', ' ')}</strong> (${details})<br><small>${item.time}</small></div><div><span>${item.calories} cal burned</span><button onclick="deleteWorkoutItem(${index})" class="btn-danger" style="margin-left: 10px; padding: 0.25rem 0.5rem;">×</button></div></div>`;
+            });
+            html += `<div class="total-calories">Total: ${totalCalories} calories burned</div>`;
+            workoutList.innerHTML = html;
+        }
+
+        function deleteWorkoutItem(index) {
+            const today = new Date().toDateString();
+            const workoutLog = JSON.parse(localStorage.getItem('workoutLog')) || {};
+            if (workoutLog[today]) {
+                workoutLog[today].splice(index, 1);
+                localStorage.setItem('workoutLog', JSON.stringify(workoutLog));
+                displayWorkoutItems();
+                updateDashboard();
+            }
+        }
+
+        // Exercise Tutorial Functions
+        function toggleExercise(exerciseId) {
+            const details = document.getElementById(exerciseId);
+            if (details.classList.contains('show')) {
+                details.classList.remove('show');
+                details.style.display = 'none';
+            } else {
+                // Hide all other open details first
+                const allDetails = document.querySelectorAll('.exercise-details.show');
+                allDetails.forEach(detail => {
+                    detail.classList.remove('show');
+                    detail.style.display = 'none';
+                });
+                
+                // Show the clicked exercise details
+                details.style.display = 'block';
+                details.classList.add('show');
+            }
+        }
+
+        // Initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTheme();
+            if (document.getElementById('profileForm')) {
+                document.getElementById('profileForm').addEventListener('submit', saveProfile);
+            }
+            if (document.getElementById('addFoodBtn')) {
+                document.getElementById('addFoodBtn').addEventListener('click', addFood);
+            }
+            if (document.getElementById('addWorkoutBtn')) {
+                document.getElementById('addWorkoutBtn').addEventListener('click', addWorkout);
+            }
+            if (document.getElementById('resetSteps')) {
+                document.getElementById('resetSteps').addEventListener('click', resetSteps);
+            }
+            updateDashboard();
+            updateProfileStats();
+            displayFoodItems();
+            displayWorkoutItems();
+            updateStepDisplay();
+        });
+
+        // Make functions globally available
+        window.showSection = showSection;
+        window.deleteFoodItem = deleteFoodItem;
+        window.deleteWorkoutItem = deleteWorkoutItem;
+        window.toggleExercise = toggleExercise;
+    </script>
 </body>
 </html>
