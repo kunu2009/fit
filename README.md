@@ -1,8 +1,31 @@
-# FitTrack PWA - Fitness Tracker
+# FitTrack PWA - Enhanced Fitness & Nutrition Tracker
 
-A Progressive Web App (PWA) for tracking your fitness journey with AI-powered food recognition, workout logging, and step counting.
+A Progressive Web App (PWA) for comprehensive fitness and nutrition tracking with advanced features including barcode scanning, smart notifications, and analytics engine.
 
-## Features
+## 🚀 Enhanced Features (NEW!)
+
+### 📱 Advanced Food Tracking
+- **Barcode Scanning**: Point camera at food barcodes for instant nutrition lookup
+- **Photo Recognition**: Capture meal photos (framework ready for AI integration)
+- **Smart Search**: Real-time food search with comprehensive nutrition database
+- **Enhanced Database**: Detailed nutritional information with macronutrient tracking
+
+### 🔔 Smart Notifications
+- **Intelligent Reminders**: Hydration, meal, and workout notifications
+- **Goal Celebrations**: Achievement notifications and progress updates
+- **In-App Alerts**: Beautiful, non-intrusive notification system
+
+### 📊 Advanced Analytics
+- **Comprehensive Insights**: Food patterns, workout progress, and weight trends
+- **Predictive Analytics**: Calorie burn predictions and goal forecasts
+- **Smart Recommendations**: Personalized food and workout suggestions
+
+### 💾 Enhanced Data Management
+- **Multiple Storage Systems**: IndexedDB, localStorage, and cache API
+- **Offline Support**: Full functionality without internet connection
+- **Data Synchronization**: Seamless data consistency across sessions
+
+## Original Features
 
 ### 🍽️ Food Logging
 - **AI-Powered Food Recognition**: Take photos of your food and let Google Gemini AI identify them automatically
@@ -137,9 +160,56 @@ metValues: {
 }
 ```
 
+## 🎯 Quick Start Guide for Enhanced Features
+
+### 1. Barcode Scanning
+1. Go to the Food tab
+2. Click "Scan Barcode" 
+3. Point camera at food package barcode
+4. Review and adjust portion size
+5. Add to your daily log
+
+### 2. Smart Notifications
+- Allow notifications when prompted
+- Notifications will automatically remind you to:
+  - Drink water every 2 hours
+  - Log meals at appropriate times
+  - Stay active with workout reminders
+
+### 3. Enhanced Analytics
+- View comprehensive insights in the dashboard
+- Check weekly trends and patterns
+- Get personalized recommendations
+
+### 4. Offline Usage
+- All features work offline after initial setup
+- Scanned foods are cached for future use
+- Data syncs when connection is restored
+
+## 🛠️ Technical Architecture
+
+The enhanced version uses a modular architecture:
+
+```
+js/modules/
+├── barcode-scanner.js     # Camera & barcode scanning
+├── nutrition-database.js  # Enhanced food database
+├── notification-engine.js # Smart notifications
+├── analytics-engine.js    # Data insights
+└── module-integration.js  # Integration layer
+```
+
+### Browser Requirements
+- Modern browser with ES6+ support
+- Camera access for barcode scanning
+- Notification permission for alerts
+- IndexedDB support for data storage
+
 ## Credits
 
-- **AI Recognition**: Google Gemini API
+- **Enhanced Features**: Advanced modular architecture
+- **Barcode Scanning**: ZXing library + Open Food Facts API
+- **AI Framework**: Ready for future AI food recognition
 - **Icons**: Custom generated icons
 - **Framework**: Vanilla JavaScript PWA
 - **Styling**: Custom CSS with modern design
@@ -149,7 +219,8 @@ metValues: {
 ## Version History
 
 - **v1.0**: Initial release with basic tracking
-- **v1.1**: Added AI-powered food recognition
+- **v1.1**: Added AI-powered food recognition framework
 - **v1.2**: Enhanced PWA features and icon generation
+- **v2.0**: 🚀 **MAJOR UPDATE** - Barcode scanning, smart notifications, analytics engine, enhanced nutrition database
 
-Enjoy tracking your fitness journey! 🏃‍♂️💪
+Enjoy your enhanced fitness tracking journey! 🏃‍♂️💪📱

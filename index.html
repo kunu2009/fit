@@ -14,6 +14,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     
+    <!-- Module imports -->
+    <script src="https://unpkg.com/@zxing/library@latest/umd/index.min.js" defer></script>
+    <script src="js/modules/barcode-scanner.js" defer></script>
+    <script src="js/modules/nutrition-database.js" defer></script>
+    <script src="js/modules/notification-engine.js" defer></script>
+    <script src="js/modules/analytics-engine.js" defer></script>
+    <script src="js/modules/module-integration.js" defer></script>
+    <script src="js/demo.js" defer></script>
+    
     <style>
         :root {
             --primary-color: #4CAF50;
@@ -741,8 +750,12 @@
             margin-top: 2px;
         }
     </style>
+    <link rel="stylesheet" href="css/enhanced-styles.css">
 </head>
 <body>
+    <!-- Notification Container -->
+    <div class="notification-container" id="notificationContainer"></div>
+    
     <!-- Loading Screen -->
     <div class="loading-screen" id="loadingScreen" style="display:none;">
         <div class="loading-content">
@@ -1176,33 +1189,189 @@
 
             <!-- Food Tab -->
             <section id="food" class="tab-content">
-                <h2>Food Tracking</h2>
+                <h2>🍽️ Food Tracking</h2>
+                
+                <!-- Enhanced Food Input Section -->
                 <div class="food-input-section">
                     <h3>Add Food</h3>
-                    <div class="food-search-container">
-                        <input type="text" id="foodName" placeholder="Search food items (e.g., apple, banana, bread)..." oninput="searchFood(this.value)">
-                        <div id="foodSuggestions" class="food-suggestions" style="display: none;"></div>
+                    
+                    <!-- Barcode Scanner -->
+                    <div class="barcode-scanner">
+                        <div class="scanner-controls">
+                            <button id="scanBarcodeBtn" class="btn btn-primary">
+                                📷 Scan Barcode
+                            </button>
+                            <button id="manualEntryBtn" class="btn btn-secondary">
+                                ✏️ Manual Entry
+                            </button>
+                        </div>
+                        
+                        <!-- Scanner Interface -->
+                        <div id="scannerInterface" class="scanner-interface hidden">
+                            <div class="camera-container">
+                                <video id="barcodeVideo" class="barcode-video" playsinline></video>
+                                <div class="scanner-overlay">
+                                    <div class="scan-frame"></div>
+                                    <p class="scan-instruction">Position barcode within the frame</p>
+                                </div>
+                            </div>
+                            <div class="scanner-status">
+                                <span id="scannerStatus">Ready to scan...</span>
+                            </div>
+                            <div class="scanner-actions">
+                                <button id="stopScannerBtn" class="btn btn-danger">Stop Scanner</button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="input-group">
-                        <input type="number" id="foodPortion" placeholder="Portion (g)" step="0.1" value="100">
-                        <input type="number" id="foodCalories" placeholder="Calories (auto-filled)" readonly style="background: #f3f4f6;">
-                        <button id="addFoodBtn" class="btn btn-primary" onclick="addFoodFromAPI()">Add Food</button>
+
+                    <!-- Photo Food Recognition -->
+                    <div class="photo-recognition">
+                        <button id="photoFoodBtn" class="btn btn-secondary">
+                            📸 Photo Recognition
+                        </button>
+                        <div id="photoInterface" class="photo-interface hidden">
+                            <video id="foodVideo" class="food-video hidden" playsinline></video>
+                            <canvas id="foodCanvas" class="hidden"></canvas>
+                            <img id="foodPhoto" class="food-photo hidden" alt="Captured food">
+                            <div class="photo-controls">
+                                <button id="capturePhotoBtn" class="btn btn-primary hidden">📸 Capture</button>
+                                <div id="photoStatus" class="photo-status">Ready to capture...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced Food Search -->
+                    <div class="food-search-container">
+                        <div class="search-input-group">
+                            <input type="text" id="foodName" placeholder="Search for food..." autocomplete="off">
+                            <button id="voiceSearchBtn" class="btn btn-icon" title="Voice Search">🎤</button>
+                        </div>
+                        <div id="foodSuggestions" class="food-suggestions"></div>
+                        <div id="recentFoods" class="recent-foods">
+                            <h4>Recent Foods</h4>
+                            <div class="recent-foods-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced Food Details -->
+                    <div id="foodDetails" class="food-details hidden">
+                        <div class="food-info">
+                            <img id="foodImage" class="food-image" alt="Food image">
+                            <div class="food-basic-info">
+                                <h4 id="selectedFoodName">Food Name</h4>
+                                <p id="selectedFoodBrand" class="food-brand"></p>
+                                <p id="selectedFoodSource" class="food-source"></p>
+                            </div>
+                        </div>
+
+                        <!-- Portion Input -->
+                        <div class="portion-controls">
+                            <label for="foodPortion">Portion Size:</label>
+                            <div class="portion-input-group">
+                                <input type="number" id="foodPortion" placeholder="100" min="1" step="0.1">
+                                <select id="portionUnit">
+                                    <option value="g">grams</option>
+                                    <option value="oz">ounces</option>
+                                    <option value="cup">cups</option>
+                                    <option value="piece">pieces</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Nutrition Preview -->
+                        <div class="nutrition-preview">
+                            <h4>Nutrition Facts</h4>
+                            <div class="nutrition-grid">
+                                <div class="nutrition-item">
+                                    <span class="nutrient-name">Calories</span>
+                                    <span id="previewCalories" class="nutrient-value">0</span>
+                                </div>
+                                <div class="nutrition-item">
+                                    <span class="nutrient-name">Protein</span>
+                                    <span id="previewProtein" class="nutrient-value">0g</span>
+                                </div>
+                                <div class="nutrition-item">
+                                    <span class="nutrient-name">Carbs</span>
+                                    <span id="previewCarbs" class="nutrient-value">0g</span>
+                                </div>
+                                <div class="nutrition-item">
+                                    <span class="nutrient-name">Fat</span>
+                                    <span id="previewFat" class="nutrient-value">0g</span>
+                                </div>
+                                <div class="nutrition-item">
+                                    <span class="nutrient-name">Fiber</span>
+                                    <span id="previewFiber" class="nutrient-value">0g</span>
+                                </div>
+                                <div class="nutrition-item">
+                                    <span class="nutrient-name">Sugar</span>
+                                    <span id="previewSugar" class="nutrient-value">0g</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="addFoodBtn" class="btn btn-primary">Add to Log</button>
                     </div>
                 </div>
-                <div class="food-list-section">
-                    <h3>Today's Food Log</h3>
-                    <div class="food-summary" style="background: var(--bg-color); padding: 15px; border-radius: 8px; margin-bottom: 15px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <span style="font-weight: 500;">Total Calories Today:</span>
-                            <span id="totalCaloriesToday" style="font-size: 18px; font-weight: bold; color: var(--primary-color);">0 kcal</span>
+
+                <!-- Enhanced Daily Summary -->
+                <div class="daily-nutrition-summary">
+                    <h3>Today's Nutrition</h3>
+                    <div class="nutrition-summary-grid">
+                        <div class="summary-card">
+                            <div class="summary-value">
+                                <span id="totalCaloriesToday">0</span>
+                                <span class="unit">kcal</span>
+                            </div>
+                            <div class="summary-label">Calories</div>
+                            <div class="progress-bar">
+                                <div id="calorieProgress" class="progress-fill"></div>
+                            </div>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
-                            <span style="font-size: 12px; color: var(--text-secondary);">Remaining:</span>
-                            <span id="remainingCalories" style="font-size: 12px; color: var(--text-secondary);">-- kcal</span>
+                        <div class="summary-card">
+                            <div class="summary-value">
+                                <span id="totalProteinToday">0</span>
+                                <span class="unit">g</span>
+                            </div>
+                            <div class="summary-label">Protein</div>
+                            <div class="progress-bar">
+                                <div id="proteinProgress" class="progress-fill"></div>
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-value">
+                                <span id="totalCarbsToday">0</span>
+                                <span class="unit">g</span>
+                            </div>
+                            <div class="summary-label">Carbs</div>
+                            <div class="progress-bar">
+                                <div id="carbsProgress" class="progress-fill"></div>
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-value">
+                                <span id="totalFatToday">0</span>
+                                <span class="unit">g</span>
+                            </div>
+                            <div class="summary-label">Fat</div>
+                            <div class="progress-bar">
+                                <div id="fatProgress" class="progress-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Food Log -->
+                <div class="food-log-section">
+                    <div class="section-header">
+                        <h3>Food Log</h3>
+                        <div class="log-filters">
+                            <button class="filter-btn active" data-filter="today">Today</button>
+                            <button class="filter-btn" data-filter="yesterday">Yesterday</button>
+                            <button class="filter-btn" data-filter="week">This Week</button>
                         </div>
                     </div>
                     <div id="foodList" class="food-list">
-                        <p class="empty-state">No food items logged yet. Search and add food above!</p>
+                        <p class="empty-state">No food items logged yet. Start tracking your nutrition!</p>
                     </div>
                 </div>
             </section>
