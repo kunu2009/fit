@@ -1,12 +1,16 @@
 {
-    "name": "FitTrack - Fitness Tracker PWA",
+    "name": "FitTrack - Advanced Fitness & Nutrition Tracker",
     "short_name": "FitTrack",
-    "description": "Track your fitness journey with calories, workouts, and steps",
+    "description": "Comprehensive fitness and nutrition tracking with AI-powered features, barcode scanning, meal planning, and social sharing",
+    "version": "2.0.0",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#ffffff",
+    "background_color": "#4CAF50",
     "theme_color": "#4CAF50",
-    "orientation": "portrait",
+    "orientation": "portrait-primary",
+    "scope": "/",
+    "lang": "en",
+    "dir": "ltr",
     "icons": [
         {
             "src": "icons/icon-192.png",
@@ -21,5 +25,81 @@
             "purpose": "any maskable"
         }
     ],
-    "categories": ["health", "fitness", "lifestyle"]
+    "screenshots": [
+        {
+            "src": "screenshots/dashboard.png",
+            "sizes": "1280x720",
+            "type": "image/png",
+            "platform": "wide",
+            "label": "FitTrack Dashboard with comprehensive analytics"
+        },
+        {
+            "src": "screenshots/mobile-app.png", 
+            "sizes": "390x844",
+            "type": "image/png",
+            "platform": "narrow",
+            "label": "Mobile app with barcode scanning and workout features"
+        }
+    ],
+    "categories": [
+        "health",
+        "fitness", 
+        "lifestyle",
+        "productivity",
+        "nutrition"
+    ],
+    "shortcuts": [
+        {
+            "name": "Log Food",
+            "short_name": "Log Food",
+            "description": "Quickly log food with barcode scanning",
+            "url": "/?tab=food",
+            "icons": [
+                {
+                    "src": "icons/icon-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Start Workout",
+            "short_name": "Workout", 
+            "description": "Begin a workout session",
+            "url": "/?tab=workouts",
+            "icons": [
+                {
+                    "src": "icons/icon-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "View Progress",
+            "short_name": "Progress",
+            "description": "Check your fitness progress and analytics",
+            "url": "/?tab=dashboard", 
+            "icons": [
+                {
+                    "src": "icons/icon-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        }
+    ],
+    "share_target": {
+        "action": "/",
+        "method": "GET",
+        "params": {
+            "title": "title",
+            "text": "text",
+            "url": "url"
+        }
+    },
+    "prefer_related_applications": false,
+    "launch_handler": {
+        "client_mode": "focus-existing"
+    }
 }
