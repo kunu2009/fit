@@ -27,9 +27,16 @@ class ModuleIntegration {
             // Initialize analytics engine
             this.modules.analyticsEngine = new AnalyticsEngine();
             
+            // Initialize Phase 2 modules
+            this.modules.aiRecognition = new AIFoodRecognition(this.modules.nutritionDatabase, this.modules.analyticsEngine);
+            this.modules.mealPlanning = new MealPlanning(this.modules.nutritionDatabase, this.modules.analyticsEngine, this.modules.aiRecognition);
+            this.modules.exerciseLibrary = new ExerciseVideoLibrary(this.modules.notificationEngine, this.modules.analyticsEngine);
+            this.modules.socialFeatures = new SocialFeatures(this.modules.notificationEngine, this.modules.analyticsEngine);
+            
             // Set up event listeners and integrations
             this.setupEventListeners();
             this.setupUIIntegrations();
+            this.setupPhase2Integration();
             
             this.initialized = true;
             console.log('All modules initialized successfully');
@@ -527,6 +534,238 @@ class ModuleIntegration {
         }
     }
 
+    setupPhase2Integration() {
+        this.setupAIFoodRecognition();
+        this.setupMealPlanning();
+        this.setupExerciseLibrary();
+        this.setupSocialFeatures();
+        this.setupPhase2SettingsHandlers();
+    }
+
+    setupPhase2SettingsHandlers() {
+        // Meal planning settings
+        document.getElementById('generateMealPlanBtn')?.addEventListener('click', () => {
+            this.generateMealPlan();
+        });
+
+        document.getElementById('saveMealPrefsBtn')?.addEventListener('click', () => {
+            this.saveMealPlanningPreferences();
+        });
+
+        // Exercise settings
+        document.getElementById('saveExercisePrefsBtn')?.addEventListener('click', () => {
+            this.saveExercisePreferences();
+        });
+
+        // Social settings
+        document.getElementById('saveSocialPrefsBtn')?.addEventListener('click', () => {
+            this.saveSocialPreferences();
+        });
+    }
+
+    async generateMealPlan() {
+        try {
+            const preferences = this.getMealPlanningPreferences();
+            const mealPlan = await this.modules.mealPlanning.generateMealPlan(preferences);
+            
+            this.modules.notificationEngine.showMessage(
+                `🍽️ ${mealPlan.days.length}-day meal plan generated!`,
+                'success',
+                4000
+            );
+            
+            console.log('Generated meal plan:', mealPlan);
+        } catch (error) {
+            console.error('Error generating meal plan:', error);
+            this.modules.notificationEngine.showMessage('Failed to generate meal plan', 'error');
+        }
+    }
+
+    getMealPlanningPreferences() {
+        const restrictions = Array.from(document.getElementById('dietaryRestrictions')?.selectedOptions || [])
+            .map(option => option.value);
+        
+        return {
+            dietaryRestrictions: restrictions,
+            calorieTarget: parseInt(document.getElementById('calorieTarget')?.value) || 2000,
+            mealsPerDay: parseInt(document.getElementById('mealsPerDay')?.value) || 3,
+            cookingSkillLevel: document.getElementById('cookingSkill')?.value || 'intermediate'
+        };
+    }
+
+    saveMealPlanningPreferences() {
+        const preferences = this.getMealPlanningPreferences();
+        this.modules.mealPlanning.updatePreferences(preferences);
+        this.modules.notificationEngine.showMessage('Meal preferences saved!', 'success');
+    }
+
+    saveExercisePreferences() {
+        const equipment = Array.from(document.getElementById('availableEquipment')?.selectedOptions || [])
+            .map(option => option.value);
+            
+        const preferences = {
+            preferredDifficulty: document.getElementById('workoutDifficulty')?.value || 'intermediate',
+            preferredDuration: parseInt(document.getElementById('workoutDuration')?.value) || 30,
+            availableEquipment: equipment,
+            reminderTime: document.getElementById('workoutReminder')?.value || '18:00'
+        };
+        
+        this.modules.exerciseLibrary.updatePreferences(preferences);
+        this.modules.notificationEngine.showMessage('Exercise preferences saved!', 'success');
+    }
+
+    saveSocialPreferences() {
+        const preferences = {
+            shareProgress: document.getElementById('shareProgress')?.checked || false,
+            joinChallenges: document.getElementById('joinChallenges')?.checked || false,
+            socialNotifications: document.getElementById('socialNotifications')?.checked || false,
+            leaderboardParticipation: document.getElementById('leaderboardParticipation')?.checked || false
+        };
+        
+        this.modules.socialFeatures.updatePreferences(preferences);
+        this.modules.notificationEngine.showMessage('Social preferences saved!', 'success');
+    }
+
+    setupAIFoodRecognition() {
+        // Integrate AI photo recognition with food tab
+        const photoFoodBtn = document.getElementById('photoFoodBtn');
+        if (photoFoodBtn) {
+            photoFoodBtn.addEventListener('click', () => {
+                this.startAIFoodRecognition();
+            });
+        }
+
+        const captureBtn = document.getElementById('capturePhotoBtn');
+        if (captureBtn) {
+            captureBtn.addEventListener('click', () => {
+                this.captureAndAnalyzeFood();
+            });
+        }
+    }
+
+    async startAIFoodRecognition() {
+        try {
+            await this.modules.aiRecognition.startCamera('foodVideo');
+            document.getElementById('photoInterface').classList.remove('hidden');
+            document.getElementById('foodVideo').classList.remove('hidden');
+            document.getElementById('capturePhotoBtn').classList.remove('hidden');
+        } catch (error) {
+            this.modules.notificationEngine.showMessage('Camera access failed', 'error');
+        }
+    }
+
+    async captureAndAnalyzeFood() {
+        try {
+            const analysisResult = await this.modules.aiRecognition.captureAndAnalyze();
+            if (analysisResult.success) {
+                this.displayFoodAnalysis(analysisResult);
+            } else {
+                this.modules.notificationEngine.showMessage('Food analysis failed', 'warning');
+            }
+        } catch (error) {
+            console.error('Food analysis error:', error);
+        }
+    }
+
+    setupMealPlanning() {
+        // Load existing preferences in settings
+        this.loadMealPlanningPreferences();
+        console.log('Meal planning features ready');
+    }
+
+    loadMealPlanningPreferences() {
+        if (this.modules.mealPlanning) {
+            const prefs = this.modules.mealPlanning.preferences;
+            
+            // Set dietary restrictions
+            const restrictionsSelect = document.getElementById('dietaryRestrictions');
+            if (restrictionsSelect && prefs.dietaryRestrictions) {
+                Array.from(restrictionsSelect.options).forEach(option => {
+                    option.selected = prefs.dietaryRestrictions.includes(option.value);
+                });
+            }
+            
+            // Set other preferences
+            if (document.getElementById('calorieTarget')) {
+                document.getElementById('calorieTarget').value = prefs.calorieTarget || 2000;
+            }
+            if (document.getElementById('mealsPerDay')) {
+                document.getElementById('mealsPerDay').value = prefs.mealsPerDay || 3;
+            }
+            if (document.getElementById('cookingSkill')) {
+                document.getElementById('cookingSkill').value = prefs.cookingSkillLevel || 'intermediate';
+            }
+        }
+    }
+
+    setupExerciseLibrary() {
+        // Add video library to workouts section
+        this.addExerciseVideoLibrary();
+    }
+
+    addExerciseVideoLibrary() {
+        const workoutsSection = document.getElementById('workouts');
+        if (workoutsSection && !document.getElementById('videoLibrary')) {
+            const videoLibraryHTML = `
+                <div id="videoLibrary" class="video-library" style="margin-top: 20px;">
+                    <h4 style="color: var(--primary-color); margin-bottom: 15px;">🎥 Video Workout Library</h4>
+                    <div class="video-categories">
+                        <button class="btn-small category-btn active" data-category="all">All</button>
+                        <button class="btn-small category-btn" data-category="cardio">Cardio</button>
+                        <button class="btn-small category-btn" data-category="strength">Strength</button>
+                        <button class="btn-small category-btn" data-category="yoga">Yoga</button>
+                    </div>
+                    <div id="videoGrid" class="video-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-top: 15px;">
+                        <!-- Videos will be loaded here -->
+                    </div>
+                </div>
+            `;
+            workoutsSection.insertAdjacentHTML('beforeend', videoLibraryHTML);
+            this.loadVideoLibrary();
+        }
+    }
+
+    loadVideoLibrary() {
+        const videos = this.modules.exerciseLibrary.getAllVideos();
+        const videoGrid = document.getElementById('videoGrid');
+        
+        videoGrid.innerHTML = videos.slice(0, 6).map(video => `
+            <div class="video-card" style="background: var(--card-bg); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow);">
+                <img src="${video.thumbnail}" alt="${video.title}" style="width: 100%; height: 150px; object-fit: cover;">
+                <div style="padding: 15px;">
+                    <h5 style="margin: 0 0 8px 0; color: var(--text-color);">${video.title}</h5>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0 0 10px 0;">${video.description}</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);">${Math.floor(video.duration/60)} min</span>
+                        <span style="font-size: 0.8rem; background: var(--primary-color); color: white; padding: 2px 8px; border-radius: 12px;">${video.difficulty}</span>
+                    </div>
+                    <button class="btn-small" onclick="window.moduleIntegration.startWorkoutVideo('${video.id}')" style="width: 100%;">Start Workout</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async startWorkoutVideo(videoId) {
+        try {
+            await this.modules.exerciseLibrary.startWorkout(videoId);
+            this.modules.notificationEngine.showMessage('Workout started! 🏃‍♂️', 'success');
+        } catch (error) {
+            console.error('Error starting workout:', error);
+        }
+    }
+
+    setupSocialFeatures() {
+        // Add social sharing options to dashboard and other sections
+        console.log('Social features ready');
+    }
+
+    displayFoodAnalysis(analysis) {
+        if (analysis.food) {
+            this.displayFoodDetails(analysis.food);
+            this.selectedFood = analysis.food;
+        }
+    }
+
     updateAnalyticsDashboard() {
         // This would integrate with existing dashboard
         // For now, just log that analytics are ready
@@ -549,6 +788,39 @@ class ModuleIntegration {
 
     isInitialized() {
         return this.initialized;
+    }
+
+    // Test function for debugging
+    testAllFeatures() {
+        console.log('🧪 Testing all FitTrack features...');
+        console.log('📱 Available modules:', Object.keys(this.modules));
+        
+        // Test each module
+        if (this.modules.notificationEngine) {
+            this.modules.notificationEngine.showMessage('✅ Notifications working!', 'success', 2000);
+        }
+        
+        if (this.modules.nutritionDatabase) {
+            console.log('✅ Nutrition database ready');
+        }
+        
+        if (this.modules.aiRecognition) {
+            console.log('✅ AI food recognition ready');
+        }
+        
+        if (this.modules.mealPlanning) {
+            console.log('✅ Meal planning ready');
+        }
+        
+        if (this.modules.exerciseLibrary) {
+            console.log('✅ Exercise video library ready');
+        }
+        
+        if (this.modules.socialFeatures) {
+            console.log('✅ Social features ready');
+        }
+        
+        console.log('🎉 All features test complete! Check console for details.');
     }
 }
 
